@@ -31,9 +31,11 @@ services:
       - key: S3_ENABLED
         value: "true"
       - key: S3_REGION
-        value: us-east-1
+        value: il-central-1
+      # 7 days – the SigV4 maximum; matches S3_CLEANUP_RETENTION_DAYS so SMS
+      # download links stay valid for as long as the file exists.
       - key: S3_PRESIGNED_URL_EXPIRATION
-        value: "3600"
+        value: "604800"
       - key: S3_CLEANUP_RETENTION_DAYS
         value: "7"
       # סודיים – יוגדרו ב-Dashboard (sync: false = יבקשו בהפעלה הראשונה)
