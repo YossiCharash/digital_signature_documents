@@ -30,19 +30,20 @@ class StorageService:
             return
 
         self.bucket_name = settings.s3_bucket_name
-        kwargs = {
-            "region_name": settings.s3_region,
-            "aws_access_key_id": settings.s3_access_key,
-            "aws_secret_access_key": settings.s3_secret_key,
-        }
-        if settings.s3_endpoint_url:
-            kwargs["endpoint_url"] = settings.s3_endpoint_url
+        # Presigned URLs must use the bucket's *regional* endpoint. Without an
+        # explicit endpoint boto3 signs for the region but emits the global
+        # host (bucket.s3.amazonaws.com), which opt-in regions such as
+        # il-central-1 reject with IllegalLocationConstraintException.
+        endpoint_url = settings.s3_endpoint_url
+        if not endpoint_url and settings.s3_region:
+            endpoint_url = f"https://s3.{settings.s3_region}.amazonaws.com"
         self.s3_client = boto3.client(
             "s3",
             aws_access_key_id=settings.s3_access_key,
             aws_secret_access_key=settings.s3_secret_key,
             region_name=settings.s3_region,
-            config=Config(signature_version="s3v4")
+            endpoint_url=endpoint_url,
+            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
         )
 
     def upload_file(
